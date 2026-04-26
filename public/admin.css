@@ -85,6 +85,54 @@ button {
   color: #fff;
 }
 
+.association-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  color: inherit;
+}
+
+.association-logo {
+  display: block;
+  width: 92px;
+  height: auto;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.association-brand-text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.association-brand-text span {
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.association-brand-text strong {
+  display: block;
+  max-width: 470px;
+  font-size: clamp(1.45rem, 2.8vw, 2.45rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.signin-brand {
+  margin-bottom: 30px;
+}
+
+.signin-brand .association-logo {
+  width: 118px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+
 .signin-hero h1 {
   margin: 16px 0 0;
   font-size: clamp(2.8rem, 5vw, 5.4rem);
@@ -344,6 +392,29 @@ button {
   display: grid;
   gap: 12px;
   margin-bottom: 24px;
+}
+
+.sidebar-brand {
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-brand .association-logo {
+  width: 70px;
+}
+
+.sidebar-brand .association-brand-text span {
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.1em;
+}
+
+.sidebar-brand .association-brand-text strong {
+  max-width: 150px;
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1.15;
 }
 
 .brand h1 {
@@ -958,5 +1029,29 @@ button {
   .section-head {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+@media (max-width: 560px) {
+  .signin-body {
+    padding: 14px;
+  }
+
+  .signin-hero,
+  .signin-card {
+    border-radius: 24px;
+  }
+
+  .signin-brand {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .signin-brand .association-logo {
+    width: 108px;
+  }
+
+  .signin-hero h1 {
+    font-size: clamp(2.15rem, 13vw, 3.25rem);
   }
 }

@@ -610,7 +610,14 @@ function buildSidebar(session) {
   return `
     <aside class="sidebar">
       <div class="brand">
-        <div class="eyebrow">Association AMD</div>
+        <a class="association-brand sidebar-brand" href="./dashboard.html" aria-label="Association Marocaine de Dyslexie">
+          <img class="association-logo" src="./logo-amd.svg" alt="" />
+          <div class="association-brand-text">
+            <span>AMD</span>
+            <strong>Association Marocaine de Dyslexie</strong>
+          </div>
+        </a>
+        <div class="eyebrow">Espace AMD</div>
         <h1>Tableau de bord</h1>
         <p>Interface simple, propre et separee page par page comme tu voulais.</p>
       </div>

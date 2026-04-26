@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 190" role="img" aria-labelledby="title desc">
+  <title id="title">Association Marocaine de Dyslexie</title>
+  <desc id="desc">Logo de l'association avec texte arabe, nom en francais, enfants et livre ouvert.</desc>
+  <rect width="220" height="190" fill="#ffffff"/>
+  <rect width="220" height="28" fill="#35aee2"/>
+  <text x="110" y="20" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">الجمعية المغربية للديسلكسيا</text>
+  <rect x="8" y="34" width="204" height="132" fill="#ffad3d"/>
+  <text x="110" y="51" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900" fill="#004ba8">ASSOCIATION MAROCAINE</text>
+  <text x="110" y="68" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900" fill="#004ba8">DE DYSLEXIE</text>
+
+  <g transform="translate(71 76)" fill="none" stroke="#ca1ecb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="39" cy="4" r="6" fill="#ca1ecb" stroke="none"/>
+    <circle cx="12" cy="11" r="5" fill="#ca1ecb" stroke="none"/>
+    <circle cx="66" cy="11" r="5" fill="#ca1ecb" stroke="none"/>
+    <path d="M39 13v24"/>
+    <path d="M12 20v22"/>
+    <path d="M66 20v22"/>
+    <path d="M20 22c8 10 29 10 38 0"/>
+    <path d="M12 23 0 13"/>
+    <path d="M66 23 78 13"/>
+  </g>
+
+  <g transform="translate(35 113)">
+    <path d="M0 13c34-15 66-9 77 7v34C59 38 31 36 0 48Z" fill="#ffffff" stroke="#e48622" stroke-width="2"/>
+    <path d="M77 20c16-19 50-24 100-11v35c-43-8-76-3-100 10Z" fill="#ffffff" stroke="#e48622" stroke-width="2"/>
+    <path d="M77 20v34" stroke="#d17b1d" stroke-width="2"/>
+    <path d="M12 24c17-5 33-5 49 1M15 35c15-4 29-3 43 2M93 23c18-7 40-8 67-2M93 35c19-5 40-5 64 1" stroke="#dbe3ea" stroke-width="2" stroke-linecap="round"/>
+    <g font-family="Segoe UI, Arial, sans-serif" font-weight="900" fill="#8a1a24" font-size="16">
+      <text x="18" y="18" transform="rotate(-12 18 18)">D</text>
+      <text x="44" y="22" transform="rotate(8 44 22)">Y</text>
+      <text x="67" y="25" transform="rotate(-9 67 25)">S</text>
+      <text x="95" y="19" transform="rotate(10 95 19)">L</text>
+      <text x="122" y="16" transform="rotate(-8 122 16)">E</text>
+      <text x="149" y="19" transform="rotate(7 149 19)">X</text>
+      <text x="51" y="45" transform="rotate(-7 51 45)">I</text>
+      <text x="82" y="42" transform="rotate(9 82 42)">E</text>
+    </g>
+    <path d="M145 27 184 7" stroke="#18788a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M184 7l-8 2 5 5" fill="none" stroke="#18788a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="6" y="174" width="208" height="14" fill="#35aee2"/>
+</svg>
