@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AMD Connexion</title>
+    <link rel="stylesheet" href="./admin.css" />
+  </head>
+  <body class="signin-body">
+    <main class="signin-shell">
+      <section class="signin-hero">
+        <div class="eyebrow">Association AMD</div>
+        <h1>Acces prive AMD.</h1>
+        <p>
+          Choisissez Admin ou Utilisateur, puis connectez-vous avec le nom et le mot de passe
+          crees par l'administration.
+        </p>
+
+        <div class="signin-features">
+          <article class="feature-card">
+            <strong>Admin</strong>
+            <span>Comptes, validations et vue globale</span>
+          </article>
+          <article class="feature-card">
+            <strong>Utilisateur</strong>
+            <span>Demandes de modification et suppression</span>
+          </article>
+          <article class="feature-card">
+            <strong>Prive</strong>
+            <span>Acces par nom et mot de passe</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="signin-card">
+        <div class="eyebrow signin-eyebrow">Connexion</div>
+        <h2>Entrer dans la plateforme</h2>
+        <p class="signin-copy">Le compte admin initial est reserve a Mme Samira.</p>
+
+        <form id="signinForm" class="signin-form">
+          <div class="role-picker span-2">
+            <label class="role-card">
+              <input type="radio" name="mode" value="admin" checked />
+              <span class="role-badge">Admin</span>
+              <strong>Espace admin</strong>
+              <small>Comptes, validations, suppressions, modifications et vue globale.</small>
+            </label>
+
+            <label class="role-card">
+              <input type="radio" name="mode" value="user" />
+              <span class="role-badge role-badge-user">Utilisateur</span>
+              <strong>Espace utilisateur</strong>
+              <small>Les modifications et suppressions attendent l'accord admin.</small>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Nom de connexion</span>
+            <input id="username" name="username" type="text" placeholder="samira" autocomplete="username" required />
+          </label>
+
+          <label class="field">
+            <span>Mot de passe</span>
+            <input id="password" name="password" type="password" placeholder="Mot de passe" autocomplete="current-password" required />
+          </label>
+
+          <p id="signinError" class="signin-error span-2" aria-live="polite"></p>
+          <button type="submit" class="btn signin-button span-2">Se connecter</button>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="./signin.js"></script>
+  </body>
+</html>
