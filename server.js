@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -12,6 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
 const port = Number(process.env.PORT || 5000);
+const sessionFilePath = path.join(__dirname, ".sessions.json");
 
 app.use(cors());
 app.use(express.json({ limit: "16mb" }));
@@ -21,6 +23,7 @@ const nowIso = () => new Date().toISOString();
 const stringId = () => crypto.randomUUID();
 const sessionStore = new Map();
 const sessionDurationMs = 1000 * 60 * 60 * 8;
+let sessionSaveTimer = null;
 const defaultAdmin = {
   displayName: "Mme Samira",
   username: "samira",
@@ -69,6 +72,59 @@ function publicAccount(account) {
   return safe;
 }
 
+function activeSessions() {
+  const now = Date.now();
+  return [...sessionStore.values()].filter(
+    (session) => session?.token && session?.account && Number(session.expiresAt) > now
+  );
+}
+
+function persistSessions() {
+  try {
+    const sessions = activeSessions();
+    if (!sessions.length) {
+      if (fs.existsSync(sessionFilePath)) {
+        fs.rmSync(sessionFilePath, { force: true });
+      }
+      return;
+    }
+
+    fs.writeFileSync(sessionFilePath, JSON.stringify(sessions, null, 2), "utf8");
+  } catch (error) {
+    console.error("Could not save sessions.", error.message);
+  }
+}
+
+function persistSessionsSoon() {
+  if (sessionSaveTimer) return;
+  sessionSaveTimer = setTimeout(() => {
+    sessionSaveTimer = null;
+    persistSessions();
+  }, 500);
+}
+
+function loadPersistedSessions() {
+  if (!fs.existsSync(sessionFilePath)) return;
+
+  try {
+    const sessions = JSON.parse(fs.readFileSync(sessionFilePath, "utf8"));
+    if (!Array.isArray(sessions)) return;
+
+    const now = Date.now();
+    for (const session of sessions) {
+      if (session?.token && session?.account && Number(session.expiresAt) > now) {
+        sessionStore.set(session.token, session);
+      }
+    }
+
+    if (sessionStore.size !== sessions.length) {
+      persistSessions();
+    }
+  } catch (error) {
+    console.error("Could not restore saved sessions.", error.message);
+  }
+}
+
 function createSession(account) {
   const safeAccount = publicAccount(account);
   const token = crypto.randomBytes(32).toString("hex");
@@ -77,6 +133,7 @@ function createSession(account) {
     account: safeAccount,
     expiresAt: Date.now() + sessionDurationMs
   });
+  persistSessions();
   return { ...safeAccount, token };
 }
 
@@ -776,11 +833,14 @@ function getSessionFromRequest(req) {
   const token = readBearerToken(req);
   const session = sessionStore.get(token);
   if (!session || session.expiresAt < Date.now()) {
-    if (token) sessionStore.delete(token);
+    if (token && sessionStore.delete(token)) {
+      persistSessions();
+    }
     return null;
   }
 
   session.expiresAt = Date.now() + sessionDurationMs;
+  persistSessionsSoon();
   return session;
 }
 
@@ -1084,7 +1144,9 @@ app.get("/api/auth/me", (req, res) => {
 });
 
 app.post("/api/auth/logout", (req, res) => {
-  if (req.token) sessionStore.delete(req.token);
+  if (req.token && sessionStore.delete(req.token)) {
+    persistSessions();
+  }
   res.json({ ok: true });
 });
 
@@ -1260,6 +1322,7 @@ app.get("/{*path}", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
+loadPersistedSessions();
 await connectMongo();
 await ensureAuthSeed();
 
