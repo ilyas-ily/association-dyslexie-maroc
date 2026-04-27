@@ -1,5 +1,4 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -13,7 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
 const port = Number(process.env.PORT || 5000);
-const sessionFilePath = path.join(__dirname, ".sessions.json");
+const sessionSecret = cleanSessionSecret(process.env.SESSION_SECRET || process.env.MONGODB_URI || "amd-local-session-secret");
 
 app.use(cors());
 app.use(express.json({ limit: "16mb" }));
@@ -21,9 +20,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const nowIso = () => new Date().toISOString();
 const stringId = () => crypto.randomUUID();
-const sessionStore = new Map();
 const sessionDurationMs = 1000 * 60 * 60 * 8;
-let sessionSaveTimer = null;
 const defaultAdmin = {
   displayName: "Mme Samira",
   username: "samira",
@@ -72,68 +69,63 @@ function publicAccount(account) {
   return safe;
 }
 
-function activeSessions() {
-  const now = Date.now();
-  return [...sessionStore.values()].filter(
-    (session) => session?.token && session?.account && Number(session.expiresAt) > now
-  );
+function cleanSessionSecret(value) {
+  return String(value || "").trim() || "amd-local-session-secret";
 }
 
-function persistSessions() {
-  try {
-    const sessions = activeSessions();
-    if (!sessions.length) {
-      if (fs.existsSync(sessionFilePath)) {
-        fs.rmSync(sessionFilePath, { force: true });
-      }
-      return;
-    }
+function encodeSessionPayload(payload) {
+  return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+}
 
-    fs.writeFileSync(sessionFilePath, JSON.stringify(sessions, null, 2), "utf8");
-  } catch (error) {
-    console.error("Could not save sessions.", error.message);
+function decodeSessionPayload(value) {
+  return JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+}
+
+function signSessionPayload(encodedPayload) {
+  return crypto.createHmac("sha256", sessionSecret).update(encodedPayload).digest("base64url");
+}
+
+function createSessionToken(account) {
+  const issuedAt = Date.now();
+  const payload = {
+    account,
+    issuedAt,
+    expiresAt: issuedAt + sessionDurationMs,
+    nonce: crypto.randomBytes(16).toString("hex")
+  };
+  const encodedPayload = encodeSessionPayload(payload);
+  return `${encodedPayload}.${signSessionPayload(encodedPayload)}`;
+}
+
+function verifySessionToken(token) {
+  const [encodedPayload, signature, extra] = String(token || "").split(".");
+  if (!encodedPayload || !signature || extra) return null;
+
+  const expectedSignature = signSessionPayload(encodedPayload);
+  const signatureBytes = Buffer.from(signature);
+  const expectedBytes = Buffer.from(expectedSignature);
+  if (signatureBytes.length !== expectedBytes.length || !crypto.timingSafeEqual(signatureBytes, expectedBytes)) {
+    return null;
   }
-}
-
-function persistSessionsSoon() {
-  if (sessionSaveTimer) return;
-  sessionSaveTimer = setTimeout(() => {
-    sessionSaveTimer = null;
-    persistSessions();
-  }, 500);
-}
-
-function loadPersistedSessions() {
-  if (!fs.existsSync(sessionFilePath)) return;
 
   try {
-    const sessions = JSON.parse(fs.readFileSync(sessionFilePath, "utf8"));
-    if (!Array.isArray(sessions)) return;
-
-    const now = Date.now();
-    for (const session of sessions) {
-      if (session?.token && session?.account && Number(session.expiresAt) > now) {
-        sessionStore.set(session.token, session);
-      }
+    const payload = decodeSessionPayload(encodedPayload);
+    if (!payload?.account?.username || Number(payload.expiresAt) <= Date.now()) {
+      return null;
     }
-
-    if (sessionStore.size !== sessions.length) {
-      persistSessions();
-    }
-  } catch (error) {
-    console.error("Could not restore saved sessions.", error.message);
+    return {
+      token,
+      account: payload.account,
+      expiresAt: payload.expiresAt
+    };
+  } catch {
+    return null;
   }
 }
 
 function createSession(account) {
   const safeAccount = publicAccount(account);
-  const token = crypto.randomBytes(32).toString("hex");
-  sessionStore.set(token, {
-    token,
-    account: safeAccount,
-    expiresAt: Date.now() + sessionDurationMs
-  });
-  persistSessions();
+  const token = createSessionToken(safeAccount);
   return { ...safeAccount, token };
 }
 
@@ -719,7 +711,9 @@ async function connectMongo() {
   }
 
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000
+    });
 
     const seed = buildSeed();
     await Promise.all(
@@ -831,17 +825,7 @@ async function deleteAuthAccount(id) {
 
 function getSessionFromRequest(req) {
   const token = readBearerToken(req);
-  const session = sessionStore.get(token);
-  if (!session || session.expiresAt < Date.now()) {
-    if (token && sessionStore.delete(token)) {
-      persistSessions();
-    }
-    return null;
-  }
-
-  session.expiresAt = Date.now() + sessionDurationMs;
-  persistSessionsSoon();
-  return session;
+  return verifySessionToken(token);
 }
 
 function requireAuth(req, res, next) {
@@ -1144,9 +1128,6 @@ app.get("/api/auth/me", (req, res) => {
 });
 
 app.post("/api/auth/logout", (req, res) => {
-  if (req.token && sessionStore.delete(req.token)) {
-    persistSessions();
-  }
   res.json({ ok: true });
 });
 
@@ -1322,10 +1303,13 @@ app.get("/{*path}", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-loadPersistedSessions();
 await connectMongo();
 await ensureAuthSeed();
 
-app.listen(port, () => {
-  console.log(`Admin dashboard running on http://localhost:${port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`Admin dashboard running on http://localhost:${port}`);
+  });
+}
+
+export default app;
